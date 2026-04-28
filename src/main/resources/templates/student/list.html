@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Danh sách sinh viên</title>
+  <meta charset="UTF-8">
+</head>
+<body>
+
+<h2>Danh sách sinh viên</h2>
+
+<form method="get" th:action="@{/students}">
+  <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm theo tên hoặc mã SV">
+  <button type="submit">Tìm</button>
+</form>
+
+<br>
+
+<a th:href="@{/students/add}">Thêm sinh viên</a>
+
+<br><br>
+<div th:if="${studentPage.totalElements == 0}">
+  <p style="color:red;">Chưa có sinh viên nào trong hệ thống</p>
+</div>
+
+<table border="1" th:if="${studentPage.totalElements > 0}">
+  <tr>
+    <th>STT</th>
+    <th>
+      <a th:href="@{/students(sortField='studentCode', sortDir=${reverseSortDir}, keyword=${keyword})}">
+        Mã SV
+      </a>
+    </th>
+    <th>
+      <a th:href="@{/students(sortField='fullName', sortDir=${reverseSortDir}, keyword=${keyword})}">
+        Họ tên
+      </a>
+    </th>
+    <th>Email</th>
+    <th>Chuyên ngành</th>
+    <th>
+      <a th:href="@{/students(sortField='gpa', sortDir=${reverseSortDir}, keyword=${keyword})}">
+        GPA
+      </a>
+    </th>
+    <th>Hành động</th>
+  </tr>
+
+  <tr th:each="s, stat : ${students}">
+    <td th:text="${stat.index + 1 + studentPage.number * studentPage.size}"></td>
+    <td th:text="${s.studentCode}"></td>
+    <td th:text="${s.fullName}"></td>
+    <td th:text="${s.email}"></td>
+    <td th:text="${s.major}"></td>
+    <td th:text="${s.gpa}"></td>
+    <td>
+      <a th:href="@{/students/edit/{id}(id=${s.id})}">Sửa</a> |
+      <a th:href="@{/students/delete/{id}(id=${s.id})}"
+         onclick="return confirm('Bạn có chắc muốn xóa?')">Xóa</a>
+    </td>
+  </tr>
+</table>
+
+
+<br>
+
+<div>
+  <span th:text="'Trang ' + ${studentPage.number + 1} + ' / ' + ${studentPage.totalPages}"></span>
+</div>
+
+<div>
+  <a th:if="${studentPage.hasPrevious()}"
+     th:href="@{/students(page=${studentPage.number - 1}, keyword=${keyword})}">
+    Previous
+  </a>
+
+  <a th:if="${studentPage.hasNext()}"
+     th:href="@{/students(page=${studentPage.number + 1}, keyword=${keyword})}">
+    Next
+  </a>
+</div>
+
+</body>
+</html>
